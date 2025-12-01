@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+
+  healthcheck-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: healthcheck_app
+    restart: always
+    environment:
+      - .env
+    depends_on:
+      - health-db
+      - outer-db
+    ports:
+      - "8000:8000"
+
+  health-db:
+    image: postgres:15
+    container_name: health_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${HEALTHCHECK_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${HEALTHCHECK_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${HEALTHCHECK_POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - health_data:/var/lib/postgresql/data
+
+  outer-db:
+    image: postgres:15
+    container_name: outer_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${OUTER_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${OUTER_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${OUTER_POSTGRES_DB}
+    ports:
+      - "5434:5434"
+    volumes:
+      - outer_data:/var/lib/postgresql/data
+
+volumes:
+  health_data:
+  outer_data:
